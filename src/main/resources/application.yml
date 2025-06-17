@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: center-user
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/user_center?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+  session:
+    timeout: 86400
+
+server:
+  port: 8080
+
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 输出日志: SQL
+    map-underscore-to-camel-case: true # 开启驼峰命名映射

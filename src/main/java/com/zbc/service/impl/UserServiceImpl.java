@@ -1,0 +1,222 @@
+package com.zbc.service.impl;
+
+
+import cn.hutool.core.util.BooleanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zbc.domain.entity.User;
+import com.zbc.exception.BusinessException;
+import com.zbc.service.UserService;
+import com.zbc.mapper.UserMapper;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.util.DigestUtils;
+
+import java.util.List;
+
+import static com.zbc.constant.UserConstants.*;
+import static com.zbc.enums.ExceptionEnum.*;
+
+
+@Service
+public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
+    @Resource
+    private UserMapper userMapper;
+
+    /**
+     * 用户注册
+     */
+    @Override
+    public Long userRegister(String account, String password, String checkPassword, String planetNo) {
+        // 参数健壮性检测
+        if (StrUtil.hasBlank(account, password, checkPassword, planetNo)) {
+            throw new BusinessException(PARAMS_ERROR);
+        }
+        // 账号的长度至少6位
+        if (account.length() < 6) {
+            throw new BusinessException(ACCOUNT_LENGTH_ERROR);
+        }
+        // 账号不能包含特殊字符(空格、符号等),只允许大小写字母和数字
+        if (!account.matches("^[a-zA-Z0-9_]+$")) {
+            throw new BusinessException(ACCOUNT_CONTAINS_SPECIAL_CHARACTERS_ERROR);
+        }
+        // 密码至少8位
+        if (password.length() < 8 || checkPassword.length() < 8) {
+            throw new BusinessException(PASSWORD_LENGTH_ERROR);
+        }
+        // 二次密码与密码一致
+        if (!password.equals(checkPassword)) {
+            throw new BusinessException(PASSWORD_INCONSISTENT_ERROR);
+        }
+        // 账号不能重复
+        QueryWrapper<User> wrapper = new QueryWrapper<>();
+        wrapper.eq("account", account);
+        long count1 = this.count(wrapper);
+        if (count1 > 0) {
+            throw new BusinessException(ACCOUNT_DUPLICATE_ERROR);
+        }
+        // 星球编号不能重复
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("planet_no", planetNo);
+        long count2 = this.count(queryWrapper);
+        if (count2 > 0) {
+            throw new BusinessException(PLANET_NO_DUPLICATE_ERROR);
+        }
+        // 密码加密
+        String newPassword = DigestUtils.md5DigestAsHex((LOGO + password).getBytes());
+        // 插入数据
+        // User user = User.builder().account(account).password(newPassword).build();
+        User user = new User();
+        user.setAccount(account);
+        user.setPassword(newPassword);
+        user.setPlanetNo(planetNo);
+        boolean isSaved = this.save(user);
+        if (BooleanUtil.isFalse(isSaved)) {
+            throw new BusinessException(USER_FAILED_SAVE_ERROR);
+        }
+        // 返回用户id
+        return user.getId();
+    }
+
+    /**
+     * 用户登录
+     */
+    @Override
+    public User userLogin(String account, String password, HttpServletRequest request) {
+        // 参数健壮性检测
+        if (StrUtil.hasBlank(account, password)) {
+            throw new BusinessException(PARAMS_ERROR);
+        }
+        // 账号的长度至少6位
+        if (account.length() < 6) {
+            throw new BusinessException(ACCOUNT_LENGTH_ERROR);
+        }
+        // 账号不能包含特殊字符(空格、符号等),只允许大小写字母和数字
+        if (!account.matches("^[a-zA-Z0-9_]+$")) {
+            throw new BusinessException(ACCOUNT_CONTAINS_SPECIAL_CHARACTERS_ERROR);
+        }
+        // 密码至少8位
+        if (password.length() < 8) {
+            throw new BusinessException(PASSWORD_LENGTH_ERROR);
+        }
+        // 密码加密
+        String newPassword = DigestUtils.md5DigestAsHex((LOGO + password).getBytes());
+        // 查询用户是否存在
+        QueryWrapper<User> wrapper = new QueryWrapper<>();
+        wrapper.eq("account", account).eq("password", newPassword);
+        User user = userMapper.selectOne(wrapper);
+        if (user == null) {
+            throw new BusinessException(USER_NOT_EXIST_ERROR);
+        }
+        // 用户存在,脱敏用户信息,返回
+        User newUser = getClearUser(user);
+        // 记录用户的登录信息
+        request.getSession().setAttribute(USER_LOGIN_STATE, newUser);
+        return newUser;
+    }
+
+    /**
+     * 用户脱敏
+     */
+    @Override
+    public User getClearUser(User originUser) {
+        User newUser = new User();
+        newUser.setId(originUser.getId());
+        newUser.setUsername(originUser.getUsername());
+        newUser.setAvatar(originUser.getAvatar());
+        newUser.setAccount(originUser.getAccount());
+        newUser.setGender(originUser.getGender());
+        newUser.setPhone(originUser.getPhone());
+        newUser.setEmail(originUser.getEmail());
+        newUser.setStatus(originUser.getStatus());
+        newUser.setPlanetNo(originUser.getPlanetNo());
+        newUser.setRole(originUser.getRole());
+        newUser.setCreateTime(originUser.getCreateTime());
+        return newUser;
+    }
+
+    /**
+     * 根据用户名查询用户
+     */
+    @Override
+    public List<User> queryByUsername(String username, HttpServletRequest request) {
+        // 查看用户身份是否为admin
+        boolean admin = isAdmin(request);
+        if (BooleanUtil.isFalse(admin)) {
+            throw new BusinessException(USER_NOT_ADMIN_ERROR);
+        }
+        QueryWrapper<User> wrapper = new QueryWrapper<>();
+        wrapper.like("username", username);
+        List<User> list = this.list(wrapper);
+        // 用户信息脱敏,不展示密码
+        return list.stream().map(i -> {
+            i.setPassword(null);
+            return i;
+        }).toList();
+    }
+
+    /**
+     * 删除用户
+     */
+    @Override
+    public Boolean deleteById(Long id, HttpServletRequest request) {
+        boolean admin = isAdmin(request);
+        if (BooleanUtil.isFalse(admin)) {
+            throw new BusinessException(USER_NOT_ADMIN_ERROR);
+        }
+        boolean result = this.removeById(id);
+        if (BooleanUtil.isFalse(result)) {
+            return null;
+        }
+        return true;
+    }
+
+    /**
+     * 判断用户是否为管理员
+     */
+    @Override
+    public boolean isAdmin(HttpServletRequest request) {
+        Object userRole = request.getSession().getAttribute(USER_LOGIN_STATE);
+        User user = (User) userRole;
+        return user != null && user.getRole() == ADMIN_ROLE;
+    }
+
+    /**
+     * 用户注销
+     */
+    @Override
+    public Boolean userLogout(HttpServletRequest request) {
+        // 判断是否有权限
+        boolean isAdmin = isAdmin(request);
+        if (BooleanUtil.isFalse(isAdmin)) {
+            throw new BusinessException(USER_NOT_ADMIN_ERROR);
+        }
+        // 移除登录态信息
+        request.getSession().removeAttribute(USER_LOGIN_STATE);
+        return true;
+    }
+
+    /**
+     * 获取当前登录用户
+     */
+    @Override
+    public User getCurrentUser(HttpServletRequest request) {
+        if (request == null) {
+            throw new BusinessException(PARAMS_ERROR);
+        }
+        Object userObj = request.getSession().getAttribute(USER_LOGIN_STATE);
+        User user = (User) userObj;
+        if (user == null || user.getStatus() != DEFAULT_STATUS) {
+            throw new BusinessException(USER_NOT_EXIST_OR_USER_STATUS_LOCKED_ERROR);
+        }
+        User newUser = this.getById(user.getId());
+        return this.getClearUser(newUser);
+    }
+}
+
+
+
+
+
