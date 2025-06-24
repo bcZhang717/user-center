@@ -134,6 +134,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         newUser.setPlanetNo(originUser.getPlanetNo());
         newUser.setRole(originUser.getRole());
         newUser.setCreateTime(originUser.getCreateTime());
+        newUser.setTags(originUser.getTags());
         return newUser;
     }
 

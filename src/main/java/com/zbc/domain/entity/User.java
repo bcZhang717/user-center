@@ -50,6 +50,10 @@ public class User implements Serializable {
      * 邮箱
      */
     private String email;
+    /**
+     * 标签
+     */
+    private String tags;
 
     /**
      * 用户状态，0-正常；1-账号封禁
@@ -86,7 +90,7 @@ public class User implements Serializable {
     public User() {
     }
 
-    public User(Long id, String username, String avatar, String account, Integer gender, String password, String phone, String email, Integer status, Integer isDeleted, Date createTime, Date updateTime, Integer role, String planetNo) {
+    public User(Long id, String username, String avatar, String account, Integer gender, String password, String phone, String email, Integer status, Integer isDeleted, Date createTime, Date updateTime, Integer role, String planetNo, String tags) {
         this.id = id;
         this.username = username;
         this.avatar = avatar;
@@ -101,6 +105,7 @@ public class User implements Serializable {
         this.updateTime = updateTime;
         this.role = role;
         this.planetNo = planetNo;
+        this.tags = tags;
     }
 
     public Long getId() {
@@ -133,6 +138,13 @@ public class User implements Serializable {
 
     public void setAccount(String account) {
         this.account = account;
+    }
+    public String getTags() {
+        return tags;
+    }
+
+    public void setTags(String tags) {
+        this.tags = tags;
     }
 
     public Integer getGender() {
