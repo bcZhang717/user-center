@@ -16,7 +16,7 @@ public interface UserService extends IService<User> {
      * @param checkPassword 用户二次密码校验
      * @return 用户id
      */
-    Long userRegister(String account, String password, String checkPassword,String planetNo);
+    Long userRegister(String account, String password, String checkPassword, String planetNo);
 
     /**
      * 用户登录
@@ -77,4 +77,12 @@ public interface UserService extends IService<User> {
      * @return 当前用户
      */
     User getCurrentUser(HttpServletRequest request);
+
+    /**
+     * 根据标签搜索用户
+     *
+     * @param tagsList 标签列表
+     * @return 用户列表
+     */
+    List<User> queryByTags(List<String> tagsList);
 }

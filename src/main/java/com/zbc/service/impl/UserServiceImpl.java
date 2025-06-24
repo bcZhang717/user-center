@@ -3,6 +3,7 @@ package com.zbc.service.impl;
 
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zbc.domain.entity.User;
@@ -12,9 +13,12 @@ import com.zbc.mapper.UserMapper;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.DigestUtils;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.zbc.constant.UserConstants.*;
 import static com.zbc.enums.ExceptionEnum.*;
@@ -152,10 +156,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         wrapper.like("username", username);
         List<User> list = this.list(wrapper);
         // 用户信息脱敏,不展示密码
-        return list.stream().map(i -> {
-            i.setPassword(null);
-            return i;
-        }).toList();
+        return list.stream().peek(i -> i.setPassword(null)).toList();
     }
 
     /**
@@ -215,6 +216,36 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         User newUser = this.getById(user.getId());
         return this.getClearUser(newUser);
     }
+
+    /**
+     * 根据标签查询用户
+     */
+    @Override
+    public List<User> queryByTags(List<String> tagsList) {
+        if (CollectionUtils.isEmpty(tagsList)) {
+            throw new BusinessException(PARAMS_ERROR);
+        }
+        // 1. 先查询所有用户,再集中处理
+        List<User> userList = userMapper.selectList(null);
+        if (CollectionUtils.isEmpty(userList)) {
+            throw new BusinessException(USER_NOT_EXIST_ERROR);
+        }
+        return userList.stream().filter(user -> {
+            String tags = user.getTags();
+            if (StrUtil.isBlank(tags)) {
+                return false;
+            }
+            List<String> list = JSONUtil.toList(tags, String.class);
+            Set<String> set = new HashSet<>(list);
+            for (String s : tagsList) {
+                if (!set.contains(s)) {
+                    return false;
+                }
+            }
+            return true;
+        }).map(this::getClearUser).toList();
+    }
+
 }
 
 
