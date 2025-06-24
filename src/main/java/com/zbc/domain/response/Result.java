@@ -24,11 +24,11 @@ public class Result<T> implements Serializable {
     }
 
     public static <T> Result<T> success() {
-        return new Result<>(1, "OK", null);
+        return new Result<>(1, "success", null);
     }
 
     public static <T> Result<T> success(T data) {
-        return new Result<T>(1, "OK", data);
+        return new Result<T>(1, "success", data);
     }
 
     public static <T> Result<T> error(String msg) {

@@ -8,6 +8,9 @@ spring:
     password: 123456
   session:
     timeout: 86400
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
 
 server:
   port: 8080
@@ -28,6 +31,10 @@ knife4j:
     enable-footer: true # 是否显示footer
     footer-custom-content: "<strong>Copyright @ 2025 ZhangBC. All Rights Reversed</strong>"
     enable-document-manage: true # 是否显示界面中"文档管理"功能
+  basic:
+    enable: true
+    username: root
+    password: 123456
 
 springdoc:
   default-flat-param-object: true # get请求多参数时不需要添加额外的@Parameter或和@ParameterObject
@@ -38,10 +45,3 @@ springdoc:
   api-docs:
     path: /v3/api-docs # swagger后端请求地址
     enabled: true # 默认为true
-  group-configs:
-    - group: "用户服务"
-      paths-to-match: '/**'
-      packages-to-scan: com.zbc.controller
-    - group: "权限服务"
-      paths-to-match: '/**'
-      packages-to-scan: com.zbc.controller

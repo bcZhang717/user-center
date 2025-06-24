@@ -6,14 +6,18 @@ import com.zbc.domain.requset.UserLogin;
 import com.zbc.domain.requset.UserRegister;
 import com.zbc.domain.response.Result;
 import com.zbc.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/user")
+@Tag(name = "用户注册", description = "用户注册controller")
 public class UserController {
     @Resource
     private UserService userService;
@@ -24,6 +28,7 @@ public class UserController {
      * @param register 请求参数封装
      * @return 用户id
      */
+    @Operation(description = "用户注册")
     @PostMapping("/register")
     public Result<Long> userRegister(@RequestBody UserRegister register) {
         if (register == null) {
@@ -122,5 +127,20 @@ public class UserController {
         }
         User user = userService.getCurrentUser(request);
         return Result.success(user);
+    }
+
+    /**
+     * 根据标签查询用户
+     *
+     * @param tagList 标签列表
+     * @return 用户列表
+     */
+    @GetMapping("/search/tags")
+    public Result<List<User>> queryByTags(@RequestParam List<String> tagList) {
+        if (CollectionUtils.isEmpty(tagList)) {
+            return Result.error("标签为空");
+        }
+        List<User> userList = userService.queryByTags(tagList);
+        return Result.success(userList);
     }
 }

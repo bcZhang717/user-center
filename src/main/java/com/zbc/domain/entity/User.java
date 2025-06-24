@@ -3,12 +3,13 @@ package com.zbc.domain.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 
 import java.io.Serializable;
 import java.util.Date;
 
-
+@Schema(description = "用户实体类")
 public class User implements Serializable {
     /**
      * 主键
@@ -19,6 +20,7 @@ public class User implements Serializable {
     /**
      * 用户名
      */
+    @Schema(description = "用户名")
     private String username;
 
     /**
