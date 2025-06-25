@@ -3,6 +3,7 @@ package com.zbc.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zbc.domain.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -93,4 +94,13 @@ public interface UserService extends IService<User> {
      * @return 是否更新成功
      */
     boolean updateUser(User user, HttpServletRequest request);
+
+    /**
+     * 推荐用户
+     *
+     * @param pageNum  页码
+     * @param pageSize 每页数量
+     * @return 用户列表
+     */
+    List<User> recommendUsers(long pageNum, long pageSize, HttpServletRequest request);
 }

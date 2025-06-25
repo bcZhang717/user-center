@@ -1,11 +1,11 @@
 package com.zbc.service.impl;
 
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zbc.domain.entity.User;
 import com.zbc.exception.BusinessException;
@@ -13,12 +13,15 @@ import com.zbc.service.UserService;
 import com.zbc.mapper.UserMapper;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.DigestUtils;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 import static com.zbc.constant.UserConstants.*;
 import static com.zbc.enums.ExceptionEnum.*;
@@ -28,6 +31,8 @@ import static com.zbc.enums.ExceptionEnum.*;
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
     @Resource
     private UserMapper userMapper;
+    @Autowired
+    private StringRedisTemplate redisTemplate;
 
     /**
      * 用户注册
@@ -275,7 +280,36 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             }
             userMapper.updateById(currentUser);
         }
-         return true;
+        return true;
+    }
+
+    /**
+     * 推荐用户
+     */
+    @Override
+    public List<User> recommendUsers(long pageNum, long pageSize, HttpServletRequest request) {
+        if (pageNum <= 0 || pageSize <= 0) {
+            throw new BusinessException(PARAMS_ERROR);
+        }
+        User currentUser = getCurrentUser(request);
+        Long userId = currentUser.getId();
+        // 1. 先查询redis
+        final String key = "recommend:user:" + userId;
+        String userStr = redisTemplate.opsForValue().get(key);
+        if (StrUtil.isNotBlank(userStr)) {
+            // 信息存在于redis,写出
+            List<User> list = JSONUtil.toList(userStr, User.class);
+            return list.stream().map(this::getClearUser).toList();
+        }
+        // 2. redis没有,查询数据库
+        List<User> userList = userMapper.selectList(new Page<>(pageNum, pageSize), null);
+        if (CollectionUtils.isEmpty(userList)) {
+            throw new BusinessException(USER_NOT_EXIST_ERROR);
+        }
+        // 3. 查询数据库之后写入redis
+        String jsonStr = JSONUtil.toJsonStr(userList);
+        redisTemplate.opsForValue().set(key, jsonStr, 250, TimeUnit.SECONDS);
+        return userList.stream().map(this::getClearUser).toList();
     }
 }
 

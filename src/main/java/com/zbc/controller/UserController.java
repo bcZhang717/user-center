@@ -110,7 +110,6 @@ public class UserController {
         if (request == null) {
             return Result.error("注销失败");
         }
-
         Boolean isSuccess = userService.userLogout(request);
         return Result.success(isSuccess);
     }
@@ -167,12 +166,14 @@ public class UserController {
      * @param pageSize 每页数量
      * @return 用户列表
      */
-    @GetMapping("recommend")
-    public Result<List<User>> recommendUsers(long pageNum, long pageSize) {
+    @GetMapping("/recommend")
+    public Result<List<User>> recommendUsers(@RequestParam(defaultValue = "1") long pageNum,
+                                             @RequestParam(defaultValue = "10") long pageSize,
+                                             HttpServletRequest request) {
         if (pageNum <= 0 || pageSize <= 0) {
             return Result.error("参数错误");
         }
-        List<User> list = userService.list(new Page<>(pageNum, pageSize), null);
+        List<User> list = userService.recommendUsers(pageNum, pageSize, request);
         return Result.success(list);
     }
 }
