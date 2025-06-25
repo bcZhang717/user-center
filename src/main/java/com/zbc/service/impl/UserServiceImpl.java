@@ -39,7 +39,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(PARAMS_ERROR);
         }
         // 账号的长度至少6位
-        if (account.length() < 6) {
+        if (account.length() < 4) {
             throw new BusinessException(ACCOUNT_LENGTH_ERROR);
         }
         // 账号不能包含特殊字符(空格、符号等),只允许大小写字母和数字
@@ -94,7 +94,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(PARAMS_ERROR);
         }
         // 账号的长度至少6位
-        if (account.length() < 6) {
+        if (account.length() < 4) {
             throw new BusinessException(ACCOUNT_LENGTH_ERROR);
         }
         // 账号不能包含特殊字符(空格、符号等),只允许大小写字母和数字

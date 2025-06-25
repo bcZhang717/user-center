@@ -1,6 +1,7 @@
 package com.zbc.controller;
 
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zbc.domain.entity.User;
 import com.zbc.domain.requset.UserLogin;
 import com.zbc.domain.requset.UserRegister;
@@ -157,5 +158,21 @@ public class UserController {
         }
         boolean isSuccess = userService.updateUser(user, request);
         return Result.success(isSuccess);
+    }
+
+    /**
+     * 推荐用户-分页
+     *
+     * @param pageNum  页码
+     * @param pageSize 每页数量
+     * @return 用户列表
+     */
+    @GetMapping("recommend")
+    public Result<List<User>> recommendUsers(long pageNum, long pageSize) {
+        if (pageNum <= 0 || pageSize <= 0) {
+            return Result.error("参数错误");
+        }
+        List<User> list = userService.list(new Page<>(pageNum, pageSize), null);
+        return Result.success(list);
     }
 }
