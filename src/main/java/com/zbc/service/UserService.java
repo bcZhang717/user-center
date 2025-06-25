@@ -85,4 +85,12 @@ public interface UserService extends IService<User> {
      * @return 用户列表
      */
     List<User> queryByTags(List<String> tagsList);
+
+    /**
+     * 更新用户信息
+     *
+     * @param user 用户信息
+     * @return 是否更新成功
+     */
+    boolean updateUser(User user, HttpServletRequest request);
 }

@@ -143,4 +143,19 @@ public class UserController {
         List<User> userList = userService.queryByTags(tagList);
         return Result.success(userList);
     }
+
+    /**
+     * 修改用户信息
+     *
+     * @param user 当前登录用户
+     * @return 修改是否成功
+     */
+    @PostMapping("/update")
+    public Result<Boolean> updateUser(@RequestBody User user, HttpServletRequest request) {
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+        boolean isSuccess = userService.updateUser(user, request);
+        return Result.success(isSuccess);
+    }
 }

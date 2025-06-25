@@ -1,6 +1,7 @@
 package com.zbc.service.impl;
 
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -13,6 +14,7 @@ import com.zbc.mapper.UserMapper;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.DigestUtils;
 
@@ -244,6 +246,37 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }).map(this::getClearUser).toList();
     }
 
+    /**
+     * 更新用户信息
+     */
+    @Transactional
+    @Override
+    public boolean updateUser(User user, HttpServletRequest request) {
+        if (user == null) {
+            throw new BusinessException(USER_LOGIN_ERROR);
+        }
+        boolean isAdmin = isAdmin(request);
+
+        // 1. 管理员 ---> 更改任意用户信息
+        if (BooleanUtil.isTrue(isAdmin)) {
+            Long userId = user.getId(); // 获取当前用户id
+            if (userId == null || userId <= 0) {
+                throw new BusinessException(USER_NOT_EXIST_ERROR);
+            }
+            User userLogin = userMapper.selectById(userId);
+            userMapper.updateById(userLogin);
+        } else { // 2. 非管理员 ---> 更改自己的信息
+            User currentUser = getCurrentUser(request);
+            if (currentUser == null) {
+                throw new BusinessException(USER_NOT_EXIST_ERROR);
+            }
+            if (!currentUser.getId().equals(user.getId())) {
+                throw new BusinessException(PARAMS_ERROR);
+            }
+            userMapper.updateById(currentUser);
+        }
+         return true;
+    }
 }
 
 

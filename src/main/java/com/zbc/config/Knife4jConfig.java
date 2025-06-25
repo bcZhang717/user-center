@@ -17,8 +17,8 @@ public class Knife4jConfig {
                 // 分组名称
                 .group("自定义分组")
                 // 接口请求路径规则
-                .pathsToMatch("com.zbc.CenterUserApplication")
-                .packagesToScan("com.zbc.CenterUserApplication")
+                .pathsToMatch("/**")
+                .packagesToScan("com.zbc.controller")
                 .build();
     }
 
@@ -33,6 +33,4 @@ public class Knife4jConfig {
                         .license(new License().name("gitee").url("https://gitee.com/xiao-jinglong/user-center"))
                 );
     }
-
-
 }
