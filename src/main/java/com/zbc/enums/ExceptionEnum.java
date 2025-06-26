@@ -15,7 +15,12 @@ public enum ExceptionEnum {
     PLANET_NO_DUPLICATE_ERROR(40012, "星球编号重复"),
     USER_FAILED_SAVE_ERROR(40013, "用户保存失败"),
     USER_NOT_EXIST_OR_USER_STATUS_LOCKED_ERROR(40002, "用户不存在或用户账号被封禁"),
-    ;
+    TEAM_NUM_ERROR(40014, "团队人数已满"),
+    TEAM_TITLE_ERROR(40015, "团队标题长度不能超过20个字符"),
+    TEAM_DESC_ERROR(40016, "团队描述长度不能超过512个字符"),
+    TEAM_STATUS_ERROR(40017, "团队状态错误"),
+    TEAM_EXPIRE_TIME_ERROR(40018, "团队过期时间错误"),
+    TEAM_PASSWORD_ERROR(40018, "团队密码错误");
 
     private final int code;
     private final String message;
