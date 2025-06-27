@@ -6,7 +6,7 @@ import java.io.Serializable;
 /**
  * 统一响应结果
  *
- * @param <T>
+ * @author zbc
  */
 public class Result<T> implements Serializable {
 
@@ -24,11 +24,11 @@ public class Result<T> implements Serializable {
     }
 
     public static <T> Result<T> success() {
-        return new Result<>(1, "success", null);
+        return new Result<>(200, "success", null);
     }
 
     public static <T> Result<T> success(T data) {
-        return new Result<T>(1, "success", data);
+        return new Result<T>(200, "success", data);
     }
 
     public static <T> Result<T> error(String msg) {
@@ -36,7 +36,10 @@ public class Result<T> implements Serializable {
     }
 
     public static <T> Result<T> error(int code, String msg) {
-        return new Result<>(code, msg, null);
+        return new Result<>(500, msg, null);
+    }
+    public static <T> Result<T> error(String msg, T data) {
+        return new Result<>(500, msg, data);
     }
 
 

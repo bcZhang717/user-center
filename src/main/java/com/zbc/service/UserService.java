@@ -2,6 +2,8 @@ package com.zbc.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zbc.domain.entity.User;
+import com.zbc.domain.response.Result;
+import com.zbc.domain.vo.UserLoginVO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -103,4 +105,6 @@ public interface UserService extends IService<User> {
      * @return 用户列表
      */
     List<User> recommendUsers(long pageNum, long pageSize, HttpServletRequest request);
+
+    Result<Long> registerUser(UserLoginVO loginVO);
 }

@@ -8,6 +8,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zbc.domain.entity.User;
+import com.zbc.domain.response.Result;
+import com.zbc.domain.vo.UserLoginVO;
 import com.zbc.exception.BusinessException;
 import com.zbc.service.UserService;
 import com.zbc.mapper.UserMapper;
@@ -310,6 +312,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         String jsonStr = JSONUtil.toJsonStr(userList);
         redisTemplate.opsForValue().set(key, jsonStr, 250, TimeUnit.SECONDS);
         return userList.stream().map(this::getClearUser).toList();
+    }
+
+    @Override
+    public Result<Long> registerUser(UserLoginVO loginVO) {
+        return null;
     }
 }
 

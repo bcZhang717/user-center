@@ -6,12 +6,14 @@ import com.zbc.domain.entity.User;
 import com.zbc.domain.requset.UserLogin;
 import com.zbc.domain.requset.UserRegister;
 import com.zbc.domain.response.Result;
+import com.zbc.domain.vo.UserLoginVO;
 import com.zbc.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.util.CollectionUtils;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -175,5 +177,10 @@ public class UserController {
         }
         List<User> list = userService.recommendUsers(pageNum, pageSize, request);
         return Result.success(list);
+    }
+
+    @PostMapping("/registerUser")
+    public Result<Long> registerUser(@Validated @RequestBody UserLoginVO loginVO) {
+        return userService.registerUser(loginVO);
     }
 }
